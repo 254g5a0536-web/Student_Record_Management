@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Student Record Management System{% endblock %}
+{% block content %}
+<div class="page-heading form-page-heading">
+    <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> STUDENT DIRECTORY</div>
+        <h1>{{ title }}</h1>
+        <p>{% if title == 'Add Student' %}Add a student profile to your directory.{% else %}Update the information saved for this student.{% endif %}</p>
+    </div>
+    <a class="button button-quiet" href="{% url 'student_list' %}"><span aria-hidden="true">←</span> Back to students</a>
+</div>
+<div class="form-layout">
+    <aside class="form-aside">
+        <div class="form-aside-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-3.99-4A4 4 0 0 0 16 11ZM8 11a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 8 11Zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4ZM8 13c-2.33 0-7 1.17-7 3.5V20h4v-3c0-1.6.91-2.82 2.31-3.72A8.8 8.8 0 0 0 8 13Z"/></svg></div>
+        <h2>Student profile</h2>
+        <p>Keep academic records accurate and up to date. Fields marked with an asterisk are required.</p>
+        <div class="form-aside-note"><span>i</span><p>Your information is stored securely in the student registry.</p></div>
+    </aside>
+    <section class="panel form-panel">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.marks }}
+            {% if form.non_field_errors %}<div class="form-error-summary" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-section-title"><span>01</span><div><h2>Personal information</h2><p>Basic details to identify the student</p></div></div>
+            <div class="form-fields">
+                {% for field in form %}
+                    {% if field.name != 'department_other' and field.name != 'marks' %}
+                        <div class="field-group {% if field.name == 'student_name' %}field-wide{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.name == 'department' %}
+                                <small class="field-hint">Choose a department, or select Other to add a new one.</small>
+                                <div class="field-group department-other-field" {% if form.department.value != '__other__' %}hidden{% endif %}>
+                                    <label for="{{ form.department_other.id_for_label }}">{{ form.department_other.label }}<span class="required-mark">*</span></label>
+                                    {{ form.department_other }}
+                                    {% if form.department_other.errors %}<div class="field-error" role="alert">{{ form.department_other.errors|striptags }}</div>{% endif %}
+                                </div>
+                            {% endif %}
+                            {% if field.errors %}<div class="field-error" role="alert">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <section class="subject-marks-section" aria-labelledby="subject-marks-heading">
+                <div class="form-section-title"><span>02</span><div><h2 id="subject-marks-heading">Subject marks</h2><p>Enter marks out of 100 for the subjects this student takes.</p></div></div>
+                <p class="subject-instructions">Starter subjects are based on the selected department. Rename or remove subjects that do not apply, or add your own.</p>
+                <div class="subject-mark-list" id="subject-mark-list" aria-live="polite">
+                    <p class="subject-empty">Choose a department to load its suggested subjects.</p>
+                </div>
+                <button class="button button-quiet button-small add-subject-button" id="add-subject-row" type="button">
+                    <span aria-hidden="true">+</span> Add another subject
+                </button>
+                {% if subject_errors %}
+                    <div class="form-error-summary subject-error-summary" role="alert">
+                        <strong>Please review the subject marks:</strong>
+                        <ul>{% for error in subject_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    </div>
+                {% endif %}
+            </section>
+            {{ subject_catalog|json_script:"subject-catalog-data" }}
+            {{ initial_subject_marks|json_script:"initial-subject-marks-data" }}
+            <div class="form-bottom"><span class="form-required-note"><span class="required-mark">*</span> Required fields</span><div class="form-actions"><a class="button button-quiet" href="{% url 'student_list' %}">Cancel</a><button class="button button-primary" type="submit"><span>{{ title }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 16.17-3.88-3.88L3.71 13.7 9 19l11.29-11.29-1.41-1.42L9 16.17Z"/></svg></button></div></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

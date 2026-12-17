@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193b31">
+    <title>{% block title %}Student Record Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'students/css/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="{% url 'dashboard' %}" aria-label="Student Record Management System home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3 2.8 8 12 13l7.2-3.92V15h2V8L12 3Zm-6.2 9.5V17c3.9 3.2 8.5 3.2 12.4 0v-4.5L12 16l-6.2-3.5Z"/></svg>
+                </span>
+                <span class="brand-copy"><strong>Student Record</strong><small>Management System</small></span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7v-9h-7v9Zm0-16v5h7V4h-7Z"/></svg><span>Overview</span>
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'student_detail' or request.resolver_match.url_name == 'edit_student' or request.resolver_match.url_name == 'delete_student' %}is-active{% endif %}" href="{% url 'student_list' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-3.99-4A4 4 0 0 0 16 11ZM8 11a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 8 11Zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4ZM8 13c-2.33 0-7 1.17-7 3.5V20h4v-3c0-1.6.91-2.82 2.31-3.72A8.8 8.8 0 0 0 8 13Z"/></svg><span>Students</span>
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'add_student' %}is-active{% endif %}" href="{% url 'add_student' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg><span>Register student</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-label">PREFERENCES</div>
+                <button class="nav-link theme-toggle" type="button" aria-label="Toggle dark mode">
+                    <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.91-.1-1.36A7 7 0 0 1 13.36 3.1C12.91 3.04 12.46 3 12 3Z"/></svg><span>Appearance</span><span class="theme-state">Light</span>
+                </button>
+                <div class="sidebar-footnote"><span class="online-dot"></span> Your student records, organized.</div>
+            </div>
+        </aside>
+
+        <button class="sidebar-scrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
+        <main class="main-panel">
+            <header class="topbar">
+                <button class="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-controls="app-sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+                </button>
+                <div class="topbar-context">
+                    <p class="topbar-title" aria-describedby="title-tip">
+                        <span class="title-line">
+                            <button class="title-word" type="button">STUDENT</button>
+                            <button class="title-word" type="button">RECORD</button>
+                            <button class="title-word" type="button">MANAGEMENT</button>
+                            <button class="title-word" type="button">SYSTEM</button>
+                        </span>
+                    </p>
+                    <p class="topbar-tagline"><span>A clear view of your</span><span>student community</span></p>
+                    <span class="sr-only" id="title-tip">Tap any highlighted title word to split its letters apart and bring them back together.</span>
+                </div>
+            </header>
+
+            <section class="page-content">
+                {% if messages %}
+                    <div class="toast-stack" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="toast-message {% if message.tags == 'error' %}toast-error{% else %}toast-success{% endif %}" role="status">
+                                <span class="toast-mark" aria-hidden="true">{% if message.tags == 'error' %}!{% else %}✓{% endif %}</span>
+                                <span>{{ message }}</span>
+                                <button type="button" class="toast-close" aria-label="Dismiss notification">×</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </section>
+            <footer class="app-footer"><span>Student Record Management System</span><span>Designed for your campus community</span></footer>
+        </main>
+    </div>
+    <script src="{% static 'students/js/app.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

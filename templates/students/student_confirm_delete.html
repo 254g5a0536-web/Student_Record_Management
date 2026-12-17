@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ student.student_name }} · Student Record Management System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow"><span class="eyebrow-dot"></span> STUDENT DIRECTORY</div><h1>Delete student</h1><p>This action permanently removes a student record.</p></div>
+    <a class="button button-quiet" href="{% url 'student_list' %}"><span aria-hidden="true">←</span> Back to students</a>
+</div>
+<div class="confirm-wrap">
+    <section class="panel confirm-card">
+        <div class="confirm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg></div>
+        <div class="eyebrow confirm-eyebrow">PLEASE CONFIRM</div>
+        <h2>Remove this student?</h2>
+        <p>You’re about to delete <strong>{{ student.student_name }}</strong> and their record from the directory. This can’t be undone.</p>
+        <div class="confirm-student"><span class="student-avatar">{{ student.student_name|first|upper }}</span><span><strong>{{ student.student_name }}</strong><small>{{ student.roll_number }} · {{ student.department }}</small></span></div>
+        <form method="post" class="confirm-actions">{% csrf_token %}<a class="button button-quiet" href="{% url 'student_list' %}">Keep student</a><button class="button button-danger" type="submit">Delete record</button></form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Overview · Student Record Management System{% endblock %}
+{% block content %}
+<div class="page-heading dashboard-heading">
+    <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> OVERVIEW</div>
+        <h1>Good to see you.</h1>
+        <p>Here’s what’s happening across your student directory.</p>
+    </div>
+</div>
+
+<section class="stats-grid" aria-label="Student statistics">
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon stat-sage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-3.99-4A4 4 0 0 0 16 11ZM8 11a3.5 3.5 0 1 0-3.5-3.5A3.5 3.5 0 0 0 8 11Zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4ZM8 13c-2.33 0-7 1.17-7 3.5V20h4v-3c0-1.6.91-2.82 2.31-3.72A8.8 8.8 0 0 0 8 13Z"/></svg></span><span class="stat-caption">STUDENT BODY</span></div>
+        <div class="stat-value">{{ student_count }}</div><div class="stat-label">Total students</div>
+        <div class="stat-foot"><span class="stat-foot-dot dot-sage"></span>Records in your directory</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon stat-forest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 16.17-3.88-3.88L3.71 13.7 9 19l11.29-11.29-1.41-1.42L9 16.17Z"/></svg></span><span class="stat-caption">CURRENT RECORDS</span></div>
+        <div class="stat-value">{{ active_student_count }}</div><div class="stat-label">Active students</div>
+        <div class="stat-foot"><span class="stat-foot-dot dot-green"></span>No inactive status is tracked yet</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon stat-olive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 8 12 13l9.2-5L12 3Zm-7 9.5V17l7 4 7-4v-4.5l-7 3.8-7-3.8Z"/></svg></span><span class="stat-caption">ACADEMIC AREAS</span></div>
+        <div class="stat-value">{{ department_count }}</div><div class="stat-label">Departments</div>
+        <div class="stat-foot"><span class="stat-foot-dot dot-olive"></span>Distinct departments represented</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon stat-champagne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.2 12 3l7 6.2V21h-5v-6H10v6H5V9.2Zm7-3.5-4 3.55V19h1v-6h6v6h1V9.25L12 5.7Z"/></svg></span><span class="stat-caption">ACADEMIC PERFORMANCE</span></div>
+        <div class="stat-value">{% if average_marks != None %}{{ average_marks|floatformat:1 }}<small class="stat-unit">/100</small>{% else %}<span class="stat-empty">—</span>{% endif %}</div><div class="stat-label">Average marks</div>
+        <div class="stat-foot"><span class="stat-foot-dot dot-champagne"></span>Across all recorded students</div>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel chart-panel">
+        <div class="panel-heading">
+            <div><div class="panel-eyebrow">ENROLLMENT ANALYTICS</div><h2>Students by department</h2><p>Distribution of all current student records</p></div>
+            <span class="chart-period"><span></span> Live data</span>
+        </div>
+        <div class="chart-content">
+            {% if department_data %}
+                <div class="donut-wrap"><canvas id="department-chart" class="donut-chart" data-chart="donut" data-values="{{ department_data_json|escape }}" aria-label="Student distribution by department" role="img"></canvas><div class="donut-center"><strong>{{ student_count }}</strong><span>students</span></div></div>
+                <div class="chart-legend">
+                    {% for item in department_data %}<div class="legend-row"><span class="legend-name"><i class="legend-dot legend-{{ forloop.counter0 }}"></i>{{ item.department }}</span><span class="legend-value">{{ item.count }} <small>student{{ item.count|pluralize }}</small></span></div>{% endfor %}
+                    <div class="legend-caption">Enrollment counts are calculated from student records.</div>
+                </div>
+            {% else %}
+                <div class="chart-empty"><span class="empty-icon">◌</span><strong>Department insights will appear here</strong><p>Add student records with a department to see the distribution.</p></div>
+            {% endif %}
+        </div>
+    </article>
+
+    <article class="panel quick-panel">
+        <div class="panel-heading"><div><div class="panel-eyebrow">SHORTCUTS</div><h2>Quick actions</h2><p>Get straight to what you need</p></div><span class="quick-spark">✦</span></div>
+        <div class="quick-actions">
+            <a class="quick-action" href="{% url 'student_list' %}"><span class="quick-icon quick-icon-champagne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v2H3V5Zm0 6h18v2H3v-2Zm0 6h18v2H3v-2Z"/></svg></span><span><strong>Browse students</strong><small>Search, filter, and manage records</small></span><b>→</b></a>
+            <a class="quick-action" href="{% url 'admin:index' %}"><span class="quick-icon quick-icon-forest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.5 7.5 0 0 0 .05-.94 7.5 7.5 0 0 0-.05-.94l2.03-1.58-2-3.46-2.39.96a7.16 7.16 0 0 0-1.63-.94L14.79 3h-4l-.36 3.04c-.59.22-1.14.54-1.63.94l-2.39-.96-2 3.46 2.03 1.58a7.5 7.5 0 0 0-.05.94c0 .32.02.63.05.94l-2.03 1.58 2 3.46 2.39-.96c.49.4 1.04.72 1.63.94L10.79 21h4l.36-3.04c.59-.22 1.14-.54 1.63-.94l2.39.96 2-3.46-2.03-1.58ZM12.79 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></span><span><strong>Administration</strong><small>Open the Django admin interface</small></span><b>→</b></a>
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-grid lower-grid">
+    <article class="panel recent-panel">
+        <div class="panel-heading panel-heading-inline"><div><div class="panel-eyebrow">LATEST RECORDS</div><h2>Recent registrations</h2><p>Most recently added student profiles</p></div><a class="text-link" href="{% url 'student_list' %}">View all <span>→</span></a></div>
+        {% if recent_students %}
+            <div class="recent-list">
+                {% for student in recent_students %}<a class="recent-row" href="{% url 'student_detail' student.pk %}"><span class="student-avatar avatar-{{ forloop.counter0|add:1|divisibleby:5 }}">{{ student.student_name|first|upper }}</span><span class="recent-name"><strong>{{ student.student_name }}</strong><small>{{ student.roll_number }} · {{ student.department }}</small></span><span class="recent-mark">{{ student.marks }}<small> marks</small></span><span class="recent-arrow">↗</span></a>{% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state compact-empty"><strong>No registrations yet</strong><p>Add the first student record to get started.</p><a class="button button-primary button-small" href="{% url 'add_student' %}">Register student</a></div>
+        {% endif %}
+    </article>
+
+    <article class="panel activity-panel">
+        <div class="panel-heading"><div><div class="panel-eyebrow">AUDIT TRAIL</div><h2>Recent activity</h2><p>Changes made to student records</p></div><span class="activity-indicator"><i></i> Tracking</span></div>
+        {% if activities %}
+            <div class="activity-list">
+                {% for activity in activities %}<div class="activity-row"><span class="activity-icon activity-{{ activity.action }}">{% if activity.action == 'created' %}+{% elif activity.action == 'updated' %}↻{% else %}−{% endif %}</span><span class="activity-copy"><strong>{{ activity.get_action_display }}</strong><small>{{ activity.student_name }} · {{ activity.roll_number }}</small></span><time datetime="{{ activity.created_at|date:'c' }}">{{ activity.created_at|date:"M j, H:i" }}</time></div>{% endfor %}
+            </div>
+        {% else %}
+            <div class="activity-empty"><span class="activity-empty-icon">↻</span><strong>Activity starts here</strong><p>New registrations and record changes will be listed here from now on.</p></div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'students/js/charts.js' %}" defer></script>{% endblock %}
